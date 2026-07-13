@@ -1,0 +1,3133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Math Adventure</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+  <meta name="mobile-web-app-capable" content="yes">
+
+<style>
+.screen{
+  width:100vw;
+  height:100vh;
+  max-width:none;
+
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+
+  text-align:center;
+  color:white;
+  padding:20px;
+
+  background-size: cover;
+  background-position: center;
+}
+.centerBox{
+  background: rgba(0,0,0,0.7);
+  padding:20px;
+  border-radius:20px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.8);
+
+  max-width:420px;
+  width:100%;
+}
+#uiBox{
+  position: relative;
+
+  width:100%;
+  max-width:1200px;
+
+  margin:auto;
+
+  padding-top:0px;
+
+  background:none;
+  box-shadow:none;
+
+  color:white;
+}
+.centerBox{
+  width:100%;
+  max-width:420px;
+
+  margin:auto;
+
+  background: rgba(0,0,0,0.7);
+  padding:20px;
+  border-radius:20px;
+
+  text-align:center;
+  color:white;
+
+  box-shadow: 0 0 20px rgba(0,0,0,0.8);
+}
+#welcomeBox{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+
+  background: rgba(0,0,0,0.7);
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  z-index:999;
+
+  display:none; /* ⭐ ซ่อนไว้ก่อน */
+}
+
+#welcomeBox div{
+  background:white;
+  color:black;
+  padding:30px;
+  border-radius:20px;
+  text-align:center;
+  font-size:22px;
+}
+
+#welcomeBox button{
+  margin-top:15px;
+  padding:10px 20px;
+  border:none;
+  border-radius:10px;
+  background:orange;
+  color:white;
+  font-size:18px;
+  cursor:pointer;
+}
+
+.screen button{
+  padding:10px 20px;
+  margin:10px;
+  font-size:18px;
+  border:none;
+  border-radius:10px;
+  background:orange;
+  color:white;
+  cursor:pointer;
+}
+.screen button:hover{
+  transform:scale(1.1);
+  background:#ff9f43;
+}
+body {
+  margin:0;
+  font-family: 'Segoe UI';
+  background: black;
+}
+/* ===== Layout ใหม่ ===== */
+
+#battleArea{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  gap:40px;
+
+  width:100%;
+  margin:20px auto;
+}
+
+#playerArea,
+#enemyArea{
+
+  width:220px;
+
+  flex-shrink:0;
+
+  text-align:center;
+}
+
+#centerArea{
+
+  width:600px;
+
+  flex-shrink:0;
+
+  text-align:center;
+}
+
+#questionBox{
+
+  width:500px;
+
+  min-height:90px;
+
+  background:rgba(255,255,255,0.15);
+
+  padding:15px;
+
+  border-radius:15px;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+#battleBox{
+  width:100%;
+  margin:15px 0;
+}
+
+#questionBox{
+  text-align:center;
+  margin:15px 0;
+}
+
+#resultBox{
+  text-align:center;
+  margin-top:-20px;
+}
+
+#player{
+
+  width:160px;
+
+  height:160px;
+
+  object-fit:contain;
+
+  transform:translateY(30px);
+
+  transition:0.2s;
+
+  transition: opacity .3s;
+
+}
+
+#enemy{
+
+  width:160px;
+
+  height:160px;
+
+  object-fit:contain;
+
+  transition:0.2s;
+
+  transition: opacity .3s;
+
+}
+
+#enemy {
+  transition:0.2s;
+
+  filter:
+  drop-shadow(0 0 10px red)
+  drop-shadow(0 0 20px red);
+}
+
+.characterSide{
+  width:25%;
+  text-align:center;
+}
+
+.centerSide{
+  width:50%;
+  text-align:center;
+}
+
+/* 📦 กล่องเกม */
+#gameBox {
+  width:100vw;
+  height:100vh;
+
+  overflow:hidden;
+
+  background: url('bg.jpg') no-repeat center;
+  background-size: cover;
+
+  display:flex;
+  justify-content:center;
+
+  align-items:flex-start; /* ⭐ แก้ตรงนี้ */
+
+  padding:20px;
+  box-sizing:border-box;
+
+  position: relative;
+}
+
+#gameBox::before{
+  display:none;
+}
+/* 🎯 หัวเกม */
+#title {
+
+  text-align:center;
+
+  font-size:40px;
+
+  font-weight:bold;
+
+  margin-bottom:15px;
+}
+
+/* 💰 แถบบน */
+#topUI{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:0 25px;
+
+font-size:28px;
+
+font-weight:bold;
+
+color:white;
+
+text-shadow:0 0 10px black;
+
+}
+
+#level{
+
+font-size:28px;
+
+font-weight:bold;
+
+color:#fff;
+
+text-shadow:0 0 10px #000;
+
+}
+
+#coins{
+
+display:flex;
+
+align-items:center;
+
+gap:10px;
+
+font-size:28px;
+
+font-weight:bold;
+
+color:#FFD84D;
+
+text-shadow:0 0 10px #000;
+
+}
+
+/* ❤️ HP */
+#hpBar {
+  display:none;
+}
+
+#hpFill {
+  height:100%;
+  background:limegreen;
+  width:100%;
+  border-radius:10px;
+}
+
+/* ❤️ เลือดศัตรู */
+#enemyHPBar {
+  height:10px;
+  background:#ddd;
+  border-radius:10px;
+  margin-top:5px;
+  width:80px;
+}
+#enemyHPFill {
+  height:100%;
+  background:red;
+  width:100%;
+  border-radius:10px;
+}
+
+/* ❓ คำถาม */
+#question {
+
+  font-size:40px;
+
+  white-space:nowrap;
+
+  font-weight:bold;
+
+  margin:0;
+}
+
+/* 🔘 ปุ่ม */
+button.choice {
+
+  width:100%;
+
+  height:70px;
+
+  margin:5px;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  background:rgba(0,0,0,0.35);
+
+  border:2px solid rgba(255,255,255,0.3);
+
+  border-radius:15px;
+
+  color:white;
+
+  font-size:24px;
+
+  cursor:pointer;
+
+  transition:0.2s;
+}
+
+#choices{
+
+  width:500px;
+
+  margin:10px auto 0 auto;
+
+  display:grid;
+
+  grid-template-columns:
+  repeat(2,1fr);
+
+  gap:15px;
+}
+
+button.choice:hover {
+  transform:scale(1.05);
+  background:#4834d4;
+}
+
+/* 📊 ผลลัพธ์ */
+#result {
+  margin-top:10px;
+  font-weight:bold;
+}
+
+/* ➡️ ปุ่มด่าน */
+#nextBtn {
+  margin-top:10px;
+  padding:8px 15px;
+  border:none;
+  border-radius:10px;
+  background:orange;
+  color:white;
+  cursor:pointer;
+}
+#enemyBox {
+  display:flex;
+  flex-direction:column;
+  align-items:center;   /* ⭐ ทำให้ทุกอย่างอยู่กลาง */
+}
+#characterScreen img{
+  width:130px;
+  height:130px;
+  object-fit:contain;
+  background: rgba(255,255,255,0.6); /* ⭐ ขาวโปร่ง */
+  padding:10px;
+
+  cursor:pointer;
+  margin:10px;
+  border-radius:15px;
+  transition:0.2s;
+}
+#playerName{
+  width:80%;
+  max-width:300px;
+
+  padding:12px;
+  font-size:18px;
+
+  border-radius:10px;
+  border:none;
+
+  outline:none;
+  text-align:center;
+
+  background: rgba(255,255,255,0.9);
+}
+#playerName:focus{
+  box-shadow:0 0 10px #74b9ff;
+}
+
+#characterScreen img:hover{
+  transform:scale(1.1);
+}
+
+#characterScreen img.selected{
+  transform:scale(1.2);   /* ⭐ เพิ่มความเด่น */
+  border:3px solid yellow;
+  box-shadow:0 0 20px yellow;
+}
+
+@keyframes pulse{
+  from{ transform:scale(1.3); }
+  to{ transform:scale(1.5); }
+}
+/* 🌲 หน้าเริ่ม */
+#startScreen{
+  background: url('bg1.jpg') no-repeat center;
+  background-size: cover;
+}
+
+/* 🧙‍♂️ หน้าเลือกตัวละคร */
+#characterScreen{
+  background: url('bg2.jpg') no-repeat center;
+  background-size: cover;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* 🗺️ หน้าแผนที่ */
+#mapScreen{
+  background: url('map.png') no-repeat center center;
+  background-size: cover;
+  position: relative;
+}
+
+#mapArea{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+
+  background:url("bg.jpg") no-repeat center center;
+  background-size:cover;
+
+  z-index:1;
+
+  pointer-events:auto;
+}
+
+#playerMap
+.monster,
+#mobileControls{
+  pointer-events:auto;
+}
+
+#playerMap{
+  position:absolute;
+  width:160px;
+
+  top:300px;
+  left:100px;
+
+  transition:0.1s;
+  
+  filter: drop-shadow(0 0 10px black); /* เพิ่มเงา */
+}
+#playerMap{
+  position:absolute;
+  width:180px;
+
+  filter: drop-shadow(0 0 10px cyan); /* 🔥 เรืองฟ้า */
+
+  top:300px;
+  left:100px;
+
+  transition:0.1s;
+}
+
+#playerMap:hover{
+  transform: scale(1.1);
+}
+#monsterMap{
+  position:absolute;
+  width:140px;
+  
+  z-index: 50;
+
+  top:200px;
+  left:400px;
+}
+.monster{
+  position:absolute;
+
+  width:80px;
+
+  filter: drop-shadow(0 0 15px red);
+
+  transition:0.2s;
+}
+
+#coins img{
+  margin-right:5px;
+}
+
+@keyframes coinPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.6); }
+  100% { transform: scale(1); }
+}
+
+.coin-animate img{
+  animation: coinPop 0.3s ease;
+}
+
+#mobileControls{
+  position:fixed;
+
+  bottom:15px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  display:none;
+
+  flex-direction:row;
+  gap:15px;
+
+  z-index:9999;
+
+  touch-action:none;
+  user-select:none;
+}
+
+#mobileControls button{
+
+  width:70px;
+  height:70px;
+
+  margin:0;
+
+  border:none;
+
+  border-radius:50%;
+
+  font-size:30px;
+  font-weight:bold;
+
+  background:linear-gradient(
+    180deg,
+    #f6d365,
+    #fda085
+  );
+
+  color:white;
+
+  box-shadow:
+    0 0 10px rgba(255,200,0,.8),
+    0 0 20px rgba(255,150,0,.5);
+
+  transition:0.15s;
+}
+
+#mobileControls button:active{
+  transform:scale(0.9);
+}
+
+button{
+  touch-action: manipulation;
+}
+
+body {
+  overflow: hidden;
+}
+
+.coin{
+  animation: floatCoin 1s infinite alternate;
+}
+
+@keyframes floatCoin{
+  from{ transform: translateY(0px); }
+  to{ transform: translateY(-10px); }
+}
+
+/* 📱 แสดงปุ่มมือถือ */
+@media(max-width:768px){
+
+  #mobileControls{
+  display:none;
+
+  position:absolute;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+
+  z-index:9999;
+}
+
+}
+
+.stageBtn{
+  position:absolute;
+
+  width:80px;
+  height:80px;
+
+  background:transparent !important;
+  border:none;
+  padding:0;
+  margin:0;
+
+  color:transparent;
+  font-size:0;
+
+  box-shadow:none !important;
+
+  cursor:pointer;
+  z-index:10;
+}
+
+#mapScreen button{
+  background:transparent !important;
+}
+
+.locked::after{
+  content:"🔒";
+
+  position:absolute;
+
+  top:-12px;
+  right:-8px;
+
+  font-size:28px;
+
+  text-shadow:0 0 5px black;
+}
+
+/* ตำแหน่งด่าน */
+
+#stage1{
+  left:29%;
+  top:70%;
+}
+
+#stage2{
+  left:38%;
+  top:55%;
+}
+
+#stage3{
+  left:56%;
+  top:53%;
+}
+
+#stage4{
+  left:65%;
+  top:36%;
+}
+
+#stage5{
+  left:75%;
+  top:20%;
+}
+
+#statusBox,
+#battleBox,
+#resultBox{
+
+  background:none;
+
+  border-radius:20px;
+
+  padding:15px;
+
+  margin-bottom:15px;
+}
+
+#questionBox{
+
+  width:500px;
+
+  min-height:90px;
+
+  margin:auto;
+
+  background:rgba(0,0,0,0.35);
+
+  border:2px solid rgba(255,255,255,0.3);
+
+  border-radius:20px;
+
+  padding:20px;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+#battleArea{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  gap:50px;
+
+  width:100%;
+
+  margin:-80px auto 0 auto;
+}
+
+#playerArea,
+#enemyArea{
+
+  width:220px;
+
+  height:260px;
+
+  display:flex;
+
+  flex-direction:column;
+
+  justify-content:flex-end;
+  
+  padding-bottom:20px;
+
+  align-items:center;
+
+  text-align:center;
+}
+
+#playerArea{
+    position: relative;
+    top: 40px;
+}
+
+#centerArea{
+
+  width:600px;
+
+  flex-shrink:0;
+
+  text-align:center;
+}
+
+#player{
+  filter:
+    drop-shadow(0 0 15px cyan)
+    drop-shadow(0 0 25px white);
+}
+
+#enemy{
+  filter:
+    drop-shadow(0 0 15px red)
+    drop-shadow(0 0 25px orange);
+}
+
+#playerHPBar{
+  width:180px;
+  height:14px;
+
+  background:#ddd;
+
+  border-radius:10px;
+
+  margin:35px auto 0 auto;
+
+  overflow:hidden;
+}
+
+#playerHPFill{
+  width:100%;
+  height:100%;
+
+  background:limegreen;
+}
+
+#mapGuide{
+  position:absolute;
+
+  top:20px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  background:rgba(0,0,0,0.6);
+
+  color:white;
+
+  padding:12px 20px;
+
+  border-radius:15px;
+
+  font-size:20px;
+  font-weight:bold;
+
+  text-align:center;
+
+  z-index:100;
+}
+
+#videoScreen{
+  display:none;
+
+  position:fixed;
+  top:0;
+  left:0;
+
+  width:100%;
+  height:100%;
+
+  background:
+    linear-gradient(
+      rgba(0,0,0,0.85),
+      rgba(0,0,0,0.85)
+    ),
+    url('bg.jpg');
+
+  background-size:cover;
+  background-position:center;
+
+  justify-content:center;
+  align-items:center;
+
+  z-index:9999;
+}
+
+#introVideo{
+
+  width:90%;
+  max-width:900px;
+
+  border-radius:15px;
+
+  box-shadow:0 0 30px rgba(255,255,255,0.2);
+
+}
+
+#resetBtn{
+
+  position:absolute;
+
+  left:20px;
+  top:20px;
+
+  z-index:999;
+
+  padding:10px 15px;
+
+  border:none;
+  border-radius:10px;
+
+  background:#ff9800;
+  color:white;
+
+  font-size:16px;
+
+  cursor:pointer;
+}
+
+#timer{
+
+font-size:28px;
+
+font-weight:bold;
+
+color:#7FE7FF;
+
+text-shadow:0 0 10px black;
+
+}
+
+#hpMessage{
+
+    margin-top:3px;
+
+    text-align:center;
+
+    font-size:18px;
+
+    color:#FFE680;
+
+    font-weight:bold;
+
+    min-height:50px;
+
+    line-height:1.5;
+
+}
+
+.fadeEnemy{
+
+    opacity:0;
+
+    transform:scale(0.8);
+
+    transition:0.5s;
+
+}
+
+</style>
+
+</head>
+
+<body ontouchstart="">
+
+<div id="startScreen" class="screen">
+  <div class="centerBox">
+
+    <h1>🌲 Math Adventure 🌲</h1>
+    <p>ฝึกบวก ลบ คูณ หาร ทศนิยมให้เก่ง!</p>
+    <p>ตอบคำถามให้ถูกเพื่อเอาชนะมอนสเตอร์ 💥</p>
+
+    <button onclick="goToCharacter()">▶️ Start</button>
+
+  </div>
+</div>
+
+<div id="videoScreen" style="display:none;">
+
+  <video id="introVideo" playsinline>
+    <source src="intro.mp4" type="video/mp4">
+  </video>
+
+</div>
+
+<div id="characterScreen" class="screen" style="display:none;">
+  <h2>เลือกตัวละคร</h2>
+
+  <img src="wizard.png" onclick="selectChar(event, 'wizard.png')">
+  <img src="knight.png" onclick="selectChar(event, 'knight.png')">
+  <img src="archer.png" onclick="selectChar(event, 'archer.png')">
+  <img src="princess.png" onclick="selectChar(event, 'princess.png')">
+
+  <br><br>
+
+  <input id="playerName" placeholder="ใส่ชื่อผู้เล่น">
+
+  <br><br>
+  <button onclick="goToMap()">Next</button>
+</div>
+
+
+<div id="welcomeBox">
+  <div id="welcomeText"></div>
+  <button onclick="closeWelcome()">เริ่มเกม</button>
+</div>
+
+<div id="mapScreen" class="screen" style="display:none;">
+
+  <button class="stageBtn" id="stage1"
+onclick="startGame(1)">
+</button>
+
+<button class="stageBtn locked" id="stage2"
+onclick="startGame(2)">
+</button>
+
+<button class="stageBtn locked" id="stage3"
+onclick="startGame(3)">
+</button>
+
+<button class="stageBtn locked" id="stage4"
+onclick="startGame(4)">
+</button>
+
+<button class="stageBtn locked" id="stage5"
+onclick="startGame(5)">
+</button>
+
+<button id="resetBtn" onclick="resetProgress()">
+🔄 รีเซ็ตเกม
+</button>
+
+</div>
+
+<div id="gameBox" style="display:none;">
+
+  <div id="uiBox">
+
+  <div id="statusBox">
+
+    <div id="title">🧙‍♂️ Math Adventure</div>
+
+    <div id="topUI">
+
+<div id="level"></div>
+
+<div id="timer">⏳ 05:00</div>
+
+<div id="coins">
+
+<img src="coin.png" style="width:32px;">
+
+<span id="coinText">0</span>
+
+</div>
+
+</div>
+
+  <div id="hpBar">
+    <div id="hpFill"></div>
+  </div>
+
+  </div>
+
+
+  <div id="battleArea">
+
+  <div id="playerArea">
+
+  <img id="player" src="wizard.png">
+
+  <div id="playerHPBar">
+    <div id="playerHPFill"></div>
+  </div>
+  
+  <div id="hpMessage"></div>
+
+</div>
+
+  <div id="centerArea">
+
+    <div id="questionBox">
+      <div id="question"></div>
+    </div>
+
+  </div>
+
+  <div id="enemyArea">
+
+    <img id="enemy" src="monster1.png">
+
+    <div id="enemyHPBar">
+      <div id="enemyHPFill"></div>
+    </div>
+
+  </div>
+
+</div>
+
+
+  <div id="choices"></div>
+
+
+  <div id="resultBox">
+
+    <div id="result"></div>
+
+  </div>
+
+
+  <button id="nextBtn" onclick="nextLevel()">
+    ➡️ ด่านถัดไป
+  </button>
+
+</div>
+
+<div id="summaryBox" style="
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+display:none;
+justify-content:center;
+align-items:center;
+background:rgba(0,0,0,.82);
+z-index:9999;
+padding:20px;
+box-sizing:border-box;
+">
+  <div style="
+width:min(1100px,92vw);
+
+height:min(820px,92vh);
+
+padding:22px;
+
+overflow:hidden;
+
+display:flex;
+flex-direction:column;
+
+background:
+linear-gradient(180deg,#2b1248,#18092d);
+
+border:4px solid #ffcf57;
+
+border-radius:35px;
+
+box-shadow:
+0 0 25px #8f45ff,
+0 0 70px #5422ff;
+
+overflow-y:auto;
+
+position:relative;
+">
+
+    <h2 style="
+font-size:42px;
+color:#ffd84d;
+text-shadow:
+0 0 8px gold,
+0 0 18px orange;
+margin-bottom:20px;
+margin-top:5px;
+text-align:center;
+">
+🏆 สรุปผล
+</h2>
+
+    <div id="summaryText"
+style="
+flex:1;
+
+overflow-y:auto;
+
+padding:10px;
+
+display:grid;
+
+grid-template-columns:
+repeat(3,1fr);
+
+gap:20px;
+
+justify-items:center;
+
+align-items:start;
+">
+</div>
+
+   <div style="text-align:center;margin-top:25px;">
+
+<button
+onclick="goNextLevel()"
+style="
+background:#3d8cff;
+color:white;
+border:none;
+padding:12px 28px;
+border-radius:15px;
+font-size:22px;
+cursor:pointer;
+box-shadow:0 0 15px #3d8cff;
+">
+➡️ ไปด่านถัดไป
+</button>
+
+</div>
+
+<div style="
+display:flex;
+justify-content:center;
+gap:20px;
+margin-top:18px;
+flex-wrap:wrap;
+">
+
+<button
+onclick="restartGame()"
+style="
+background:#8b2eff;
+color:white;
+border:none;
+padding:12px 28px;
+border-radius:15px;
+font-size:22px;
+cursor:pointer;
+box-shadow:0 0 15px #8b2eff;
+">
+🔄 ลองอีกครั้ง
+</button>
+
+<button
+id="worksheetBtn"
+onclick="downloadWorksheet()"
+style="
+background:#666;
+color:white;
+border:none;
+padding:12px 28px;
+border-radius:15px;
+font-size:22px;
+opacity:.5;
+cursor:not-allowed;
+">
+📜 ดาวน์โหลดคัมภีร์ทศนิยม
+</button>
+
+</div>
+
+  </div>
+</div>
+
+<div id="championScreen" style="
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.85);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:1000;
+">
+
+  <div style="
+    background:white;
+    color:black;
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    max-width:700px;
+    width:90%;
+  ">
+
+    <h1>🏆 ผู้พิชิตอาณาจักรทศนิยม 🏆</h1>
+
+    <div id="championTable"></div>
+
+    <br>
+
+    <div id="championMessage"></div>
+
+    <br>
+
+    <button onclick="restartGame()">
+      🔄 เล่นใหม่
+    </button>
+
+  </div>
+
+</div>
+
+<div id="mapArea">
+
+  <img id="playerMap" src="wizard.png">
+  
+  <p id="mapGuide">
+⚔️ ฮีโร่! กดลูกศรบนหน้าจอหรือแป้นพิมพ์
+แล้วพาฉันออกผจญภัยไปปราบมอนสเตอร์กัน!
+</p>
+
+  <img id="monsterMap"
+       class="monster"
+       src="monster1.png">
+
+</div>
+
+<div id="mobileControls">
+
+  <button id="leftBtn">⬅️</button>
+
+  <button id="upBtn">⬆️</button>
+
+  <button id="downBtn">⬇️</button>
+
+  <button id="rightBtn">➡️</button>
+
+</div>
+
+<script>
+let playerX = 100;
+let playerY = 300;
+
+let selectedChar = "wizard.png";
+
+function goToCharacter(){
+
+  document.getElementById("startScreen").style.display = "none";
+
+  document.getElementById("videoScreen").style.display = "flex";
+
+  let video = document.getElementById("introVideo");
+
+  video.currentTime = 0;
+
+  video.muted = false;
+  video.volume = 1;
+
+  video.play();
+
+}
+
+function goToCharacterScreen(){
+
+  document.getElementById("videoScreen").style.display="none";
+
+  document.getElementById("characterScreen").style.display="block";
+
+}
+
+function selectChar(e, img){   // ⭐ เพิ่ม e เข้ามา
+  selectedChar = img;
+
+  let chars = document.querySelectorAll("#characterScreen img");
+  chars.forEach(c => c.classList.remove("selected"));
+
+  e.target.classList.add("selected"); // ⭐ เปลี่ยน event → e
+  document.getElementById("playerMap").src = img;
+
+  let playerMap = document.getElementById("playerMap");
+
+  if(img === "wizard.png"){
+     playerMap.style.width = "180px";
+  }
+  else if(img === "knight.png"){
+    playerMap.style.width = "250px";
+  }
+  else if(img === "archer.png"){
+    playerMap.style.width = "280px";
+  }
+  else if(img === "princess.png"){
+    playerMap.style.width = "180px";
+  }
+}
+
+function goToMap(){
+  let name = document.getElementById("playerName").value;
+  if(name==""){
+    alert("กรุณาใส่ชื่อก่อน!");
+    return;
+  }
+  
+  updateMapLock();
+  
+  document.getElementById("welcomeText").innerText = 
+  "ยินดีต้อนรับ " + name + " 🎉";
+
+  document.getElementById("welcomeBox").style.display = "flex";
+
+  setTimeout(()=>{
+  document.getElementById("mapGuide").style.display = "none";
+  },7000);  
+}
+
+function closeWelcome(){
+
+  document.getElementById("welcomeBox").style.display = "none";
+
+  document.getElementById("characterScreen").style.display = "none";
+
+  document.getElementById("mapScreen").style.display = "flex";
+  
+  document.getElementById("mobileControls").style.display = "flex";
+
+}
+
+function startAdventure(lv){
+
+  level = lv;
+
+  document.getElementById("mapScreen").style.display = "none";
+
+  document.getElementById("gameBox").style.display = "block";
+
+  document.getElementById("uiBox").style.display = "none";
+
+  document.getElementById("mapArea").style.display = "block";
+
+  updateMapMonster();
+
+}
+
+function startGame(lv){
+  
+  document.getElementById("mobileControls").style.display = "flex";
+
+   bgm.pause();
+   bgm.currentTime = 0;
+
+  if(lv > unlocked){
+    alert("🔒 ต้องผ่านด่านก่อน!");
+    return;
+  }
+
+  level = lv;
+  
+  // เปลี่ยนฉากต่อสู้ตามด่าน
+ let gameBox = document.getElementById("gameBox");
+
+ if(level == 1){
+   gameBox.style.background =
+     "url('bgd1.png') no-repeat center center";
+ }
+ else if(level == 2){
+   gameBox.style.background =
+     "url('bgd2.png') no-repeat center center";
+ }
+ else if(level == 3){
+   gameBox.style.background =
+     "url('bgd3.png') no-repeat center center";
+ }
+ else if(level == 4){
+   gameBox.style.background =
+     "url('bgd4.png') no-repeat center center";
+ }
+ else if(level == 5){
+   gameBox.style.background =
+     "url('bgd5.png') no-repeat center center";
+ }
+
+gameBox.style.backgroundSize = "cover";
+  
+  updateMapMonster(); // ⭐ ใส่ตรงนี้
+  
+  document.getElementById("mapScreen").style.display="none";
+  document.getElementById("gameBox").style.display="block";
+
+  document.getElementById("uiBox").style.display = "none";
+  document.getElementById("mapArea").style.display = "block";
+  
+  if(window.innerWidth <= 768){
+  document.getElementById("mobileControls").style.display = "flex";
+}
+
+  document.getElementById("player").src = selectedChar;
+  document.getElementById("playerMap").src = selectedChar;
+
+  // ⭐ ใส่ตรงนี้เลย
+  playerX = 100;
+  playerY = 300;
+
+  let player = document.getElementById("playerMap");
+  player.style.left = playerX + "px";
+  player.style.top = playerY + "px";
+  
+  player.style.transform = "";
+  
+  setTimeout(()=>{
+  document.getElementById("mobileControls").style.display = "flex";
+},100);
+
+}
+let enemyHP = 100;
+let level = 1;
+
+let unlocked =
+  parseInt(localStorage.getItem("math_unlocked")) || 1;
+
+  
+let hp = 100;
+let coins = 0;
+
+let stageScores = [0,0,0,0,0];
+
+let correctCount = 0;
+let totalCount = 0;
+
+let correctAnswer;
+
+// ===== Build 1 =====
+let wrongQuestions = [];
+
+let timeOut = false;
+
+let stageTime = 300;      // 5 นาที
+let timerInterval = null;
+
+const bgm = new Audio("bgm.mp3");
+bgm.loop = true;
+bgm.volume = 0.5;
+
+const walkSound = new Audio("walk.mp3");
+walkSound.volume = 0.3;
+
+const correctSound = new Audio("win.mp3");
+correctSound.preload = "auto";
+correctSound.volume = 1;
+
+const wrongSound = new Audio("wrong.mp3");
+wrongSound.preload = "auto";
+wrongSound.volume = 1;
+
+const winSound = new Audio("win.mp3");
+winSound.preload = "auto";
+winSound.volume = 1;
+
+let levelText = document.getElementById("level");
+let coinsText = document.getElementById("coins");
+let hpFill = document.getElementById("hpFill");
+let playerHPFill = document.getElementById("playerHPFill");
+let questionText = document.getElementById("question");
+let resultText = document.getElementById("result");
+const enemies = [
+  "monster1.png",
+  "monster2.png",
+  "monster3.png",
+  "monster4.png",
+  "monster5.png"
+];
+
+function updateMapLock(){
+
+  for(let i=2;i<=5;i++){
+
+    let btn = document.getElementById("stage"+i);
+
+    if(i <= unlocked){
+      btn.classList.remove("locked");
+    }else{
+      btn.classList.add("locked");
+    }
+
+  }
+
+}
+
+function updateEnemyHP(){
+  document.getElementById("enemyHPFill").style.width = enemyHP + "%";
+  
+  let enemy = document.getElementById("enemy");
+
+// ค่อย ๆ จางตามเลือด
+enemy.style.opacity = enemyHP / 100;
+}
+
+function changeEnemy(){
+
+  let enemy = document.getElementById("enemy");
+
+  enemy.src = enemies[level-1];
+
+  enemy.style.width = "160px";
+  enemy.style.height = "200px";
+
+  enemy.style.display = "block";
+}
+function updateMapMonster(){
+
+  let monster = document.getElementById("monsterMap");
+  monster.src = enemies[level-1];
+  
+  if(level == 1){
+  monster.style.width = "150px";
+}
+else if(level == 2){
+  monster.style.width = "130px";
+}
+else if(level == 3){
+  monster.style.width = "120px";
+}
+else if(level == 4){
+  monster.style.width = "120px";
+}
+else if(level == 5){
+  monster.style.width = "160px";
+}
+
+  const positions = [
+    {left:150, top:50},
+    {left:350, top:50},
+    {left:550, top:50},
+    {left:200, top:170},
+    {left:500, top:170}
+  ];
+
+  let pos;
+
+  do{
+    pos = positions[Math.floor(Math.random()*positions.length)];
+  }
+  while(
+    Math.abs(pos.left - playerX) < 250 &&
+    Math.abs(pos.top - playerY) < 200
+  );
+
+  monster.style.left = pos.left + "px";
+  monster.style.top = pos.top + "px";
+  monster.style.display = "block";
+}
+function randDecimal(){
+  return (Math.random()*10).toFixed(Math.floor(Math.random()*3)+1);
+}
+
+function updateUI(){
+  levelText.innerText = "📍 ด่าน: " + level;
+  document.getElementById("coinText").innerText = coins;
+  hpFill.style.width = hp + "%";
+  
+  let player = document.getElementById("player");
+
+// ค่อย ๆ จางตามเลือด
+player.style.opacity = hp / 100;
+  
+  playerHPFill.style.width = hp + "%";
+  
+  let hpMessage = document.getElementById("hpMessage");
+
+if(hp <= 0){
+
+    hpMessage.innerHTML =
+    "💀 เวทมนตร์ของคุณอ่อนแรงลง...<br>📜 ทำภารกิจให้ครบ 10 ข้อ เพื่อรับคัมภีร์ทศนิยม";
+
+}else{
+
+    hpMessage.innerHTML = "";
+
+}
+}
+
+function newQ(){
+  let a = parseFloat(randDecimal());
+  let b = parseFloat(randDecimal());
+
+  let ops;
+
+  if(level==1) ops=["+","-"];
+  if(level==2) ops=["+","-"];
+  if(level == 3){
+
+  let type = Math.floor(Math.random()*3);
+
+  if(type == 0){
+    a = Math.floor(Math.random()*9)+2;
+    b = (Math.random()*9).toFixed(1);
+  }
+
+  else if(type == 1){
+    a = (Math.random()*9).toFixed(1);
+    b = (Math.random()*9).toFixed(1);
+  }
+
+  else{
+    a = (Math.random()*9).toFixed(1);
+    b = (Math.random()*9).toFixed(2);
+  }
+
+  correctAnswer =
+    (parseFloat(a)*parseFloat(b)).toFixed(3);
+
+  questionText.innerText =
+    `${a} × ${b} = ?`;
+
+  generateChoices();
+  return;
+}
+  if(level == 4){
+
+  let divisor =
+    Math.floor(Math.random()*8)+2;
+
+  let answer =
+    (Math.random()*9+1).toFixed(1);
+
+  let dividend =
+    (divisor * parseFloat(answer)).toFixed(1);
+
+  correctAnswer =
+    parseFloat(answer).toFixed(3);
+
+  questionText.innerText =
+    `${dividend} ÷ ${divisor} = ?`;
+
+  generateChoices();
+  return;
+}
+  if(level == 5){
+
+  let type = Math.floor(Math.random()*6);
+
+  let q = "";
+
+  // แบบ 1
+  if(type == 0){
+
+  let a,b,c;
+
+  do{
+
+    a = +(Math.random()*9+1).toFixed(1);
+    b = +(Math.random()*9+1).toFixed(1);
+    c = +(Math.random()*5+1).toFixed(1);
+
+  }while((a+b)-c < 0);
+
+  correctAnswer = ((a+b)-c).toFixed(3);
+
+  q = `(${a} + ${b}) - ${c}`;
+}
+
+  // แบบ 2
+  else if(type == 1){
+
+  let b = +(Math.random()*4+1).toFixed(1);
+  let c = +(Math.random()*4+1).toFixed(1);
+
+  let a = +(b + c + Math.random()*5 + 1).toFixed(1);
+
+  correctAnswer = (a-(b+c)).toFixed(3);
+
+  q = `${a} - (${b} + ${c})`;
+}
+
+  // แบบ 3
+  else if(type == 2){
+
+    let a = Math.floor(Math.random()*8)+2;
+    let b = +(Math.random()*5+1).toFixed(1);
+    let c = +(Math.random()*3+1).toFixed(1);
+
+    correctAnswer = ((a*b)+c).toFixed(3);
+
+    q = `(${a} × ${b}) + ${c}`;
+  }
+
+  // แบบ 4
+  else if(type == 3){
+
+    let divisor = Math.floor(Math.random()*8)+2;
+    let answer = +(Math.random()*5+1).toFixed(1);
+
+    let dividend = +(divisor*answer).toFixed(1);
+
+    let c = +(Math.random()*3+1).toFixed(1);
+
+    correctAnswer = (answer+c).toFixed(3);
+
+    q = `(${dividend} ÷ ${divisor}) + ${c}`;
+  }
+
+  // แบบ 5
+  else if(type == 4){
+
+    let a = Math.floor(Math.random()*8)+2;
+    let b = +(Math.random()*4+1).toFixed(1);
+    let c = +(Math.random()*4+1).toFixed(1);
+
+    correctAnswer = (a*(b+c)).toFixed(3);
+
+    q = `${a} × (${b} + ${c})`;
+  }
+
+  // แบบ 6
+  else{
+
+    let inside = Math.floor(Math.random()*4)+2;
+
+    let answer = +(Math.random()*5+1).toFixed(1);
+
+    let dividend = +(inside*answer).toFixed(1);
+
+    correctAnswer = answer.toFixed(3);
+
+    q = `${dividend} ÷ (${inside-1} + 1)`;
+  }
+
+  questionText.innerText = q;
+
+  generateChoices();
+
+  return;
+}
+
+  let op = ops[Math.floor(Math.random()*ops.length)];
+  if(op == "/" && b == 0){
+  b = 1;
+}
+  
+  if(op == "-" && a < b){
+    let temp = a;
+    a = b;
+    b = temp;
+}
+
+  switch(op){
+    case "+": correctAnswer = (+a + +b).toFixed(3); break;
+    case "-": correctAnswer = (+a - +b).toFixed(3); break;
+    case "*": correctAnswer = (+a * +b).toFixed(3); break;
+    case "/": correctAnswer = (+a / b).toFixed(3); break;
+  }
+
+  questionText.innerText = `${a} ${op} ${b} = ?`;
+
+  generateChoices();
+}
+
+function generateChoices(){
+  let arr=[correctAnswer];
+
+  while(arr.length<4){
+    let fake=(parseFloat(correctAnswer)+(Math.random()*2-1)).toFixed(3);
+    if(!arr.includes(fake)) arr.push(fake);
+  }
+
+  arr.sort(()=>Math.random()-0.5);
+
+  let html="";
+  arr.forEach(c=>{
+    html += `<button class="choice" onclick="check('${c}')">${c}</button>`;
+  });
+
+  document.getElementById("choices").innerHTML=html;
+}
+
+function check(choice){
+  totalCount++;
+
+  let player = document.getElementById("player");
+  let enemy = document.getElementById("enemy");
+
+  if(choice==correctAnswer){
+    correctCount++;
+    coins+=10;
+
+    // ✨ เด้งเหรียญ
+   let coinBox = document.getElementById("coins");
+   coinBox.classList.add("coin-animate");
+
+setTimeout(()=>{
+  coinBox.classList.remove("coin-animate");
+},300);
+    enemyHP -= 10;
+    if(enemyHP < 0) enemyHP = 0;
+
+    resultText.innerText="✅ ถูก!";
+	
+	correctSound.pause();
+    correctSound.currentTime = 0;
+
+    correctSound.play().catch(err=>{
+      console.log("sound error", err);
+});
+	
+	// 💥 สุ่มใช้สกิลพิเศษ
+if(Math.random() < 0.3){
+  enemyHP -= 5;
+
+  resultText.innerText += " 💥 Critical Hit!";
+
+  let enemy = document.getElementById("enemy");
+  enemy.style.transform = "scale(1.5)";
+  setTimeout(()=>{
+    enemy.style.transform = "scale(1)";
+  },200);
+}
+
+    // ⚔️ player attack
+	player.style.transform = "translateX(" + (30 + level*5) + "px)";
+    setTimeout(()=>{
+      player.style.transform = "translateX(0)";
+      enemy.style.filter = "brightness(0.5)";
+      setTimeout(()=>enemy.style.filter="none",200);
+    },200);
+
+    // 💥 screen shake
+    document.getElementById("uiBox").style.transform = "scale(1.05)";
+    setTimeout(()=>{
+      document.getElementById("uiBox").style.transform = "scale(1)";
+    },100);
+
+  } else {
+
+    if(level == 5){
+      hp -= 35;
+    }else{
+      hp -= 20;
+    }
+    resultText.innerText="❌ "+correctAnswer;
+	
+	wrongQuestions.push({
+
+      question: questionText.innerText,
+
+      yourAnswer: choice,
+
+      correctAnswer: correctAnswer
+
+    });
+
+    wrongSound.pause();
+    wrongSound.currentTime = 0;
+
+    wrongSound.play().catch(err=>{
+      console.log("sound error", err);
+    });
+
+
+    // 💥 enemy attack
+    enemy.style.transform = "translateX(-50px)";
+    setTimeout(()=>{
+      enemy.style.transform = "translateX(0)";
+      player.style.filter = "brightness(0.5)";
+      setTimeout(()=>player.style.filter="none",200);
+    },200);
+
+    // 💢 screen shake
+    document.getElementById("uiBox").style.transform = "translateX(-5px)";
+    setTimeout(()=>{
+      document.getElementById("uiBox").style.transform = "translateX(5px)";
+      setTimeout(()=>{
+        document.getElementById("uiBox").style.transform = "translateX(0)";
+      },50);
+    },50);
+  }
+
+  updateUI();
+updateEnemyHP();
+
+if(hp <= 0){
+
+    hp = 0;
+
+    updateUI();
+
+}
+if(enemyHP <= 0){
+
+    let enemy = document.getElementById("enemy");
+
+    enemy.classList.add("fadeEnemy");
+
+    setTimeout(()=>{
+
+        enemy.style.display = "none";
+
+        endLevel();
+
+        enemy.classList.remove("fadeEnemy");
+
+        enemy.style.display = "block";
+
+    },500);
+
+    return;
+
+}
+
+// ครบ 10 ข้อแล้ว จบด่าน
+if(totalCount >= 10){
+
+    endLevel();
+
+    return;
+
+}
+
+newQ();
+
+newQ();
+}
+
+function endLevel(){
+
+  clearInterval(timerInterval);
+
+  let score = totalCount > 0 ? correctCount / totalCount : 0;
+
+  let percent = Math.floor(score * 100);
+  
+  let titleText = "🏆 สรุปผล";
+
+if(timeOut){
+    titleText = "⏰ หมดเวลาก่อนจบด่าน";
+}
+
+  stageScores[level - 1] = percent;
+
+  let summary = `
+<div style="
+display:flex;
+justify-content:center;
+align-items:center;
+gap:80px;
+font-size:22px;
+font-weight:bold;
+margin-bottom:25px;
+color:#ffffff;
+text-shadow:
+0 0 6px #000,
+0 0 12px rgba(0,0,0,.5);
+">
+
+<div>
+🎯 ถูก
+<span style="color:#FFE96E">
+${correctCount}/${totalCount}
+</span>
+</div>
+
+<div>
+⭐ คะแนน
+<span style="color:#7DFF87">
+${percent}%
+</span>
+</div>
+
+</div>
+`;
+
+if(wrongQuestions.length > 0){
+
+  summary += `
+<div style="
+grid-column:1/-1;
+font-size:34px;
+text-align:center;
+margin-bottom:20px;
+font-weight:bold;
+color:#FFD84D;
+text-shadow:
+0 0 10px gold,
+0 0 20px orange;
+">
+
+📜 สมุดเวทมนตร์ที่ต้องฝึกฝน
+
+</div>
+`;
+
+summary += `
+<div style="
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:25px;
+justify-items:center;
+align-items:start;
+margin-top:20px;
+">
+`;
+
+  wrongQuestions.forEach((q,index)=>{
+
+    summary += `
+<div style="
+position:relative;
+
+width:260px;
+box-sizing:border-box;
+margin:0;
+
+padding:18px;
+padding-top:28px;
+
+background:
+linear-gradient(
+180deg,
+rgba(60,20,110,.95),
+rgba(20,8,45,.95)
+);
+
+border:3px solid gold;
+
+border-radius:25px;
+
+box-shadow:
+0 0 12px gold,
+0 0 30px #8b2eff;
+
+text-align:left;
+
+transition:.3s;
+
+transform:translateY(0);
+
+cursor:pointer;
+
+box-sizing:border-box;
+">
+
+    <div style="
+position:absolute;
+top:-18px;
+left:50%;
+transform:translateX(-50%);
+background:linear-gradient(180deg,#5b2398,#35145f);
+padding:6px 18px;
+border:2px solid #FFD84D;
+border-radius:22px;
+color:#FFD84D;
+font-size:18px;
+font-weight:bold;
+box-shadow:
+0 0 8px #ffd84d,
+0 0 20px #6e2eff,
+inset 0 0 15px rgba(255,255,255,.08);
+white-space:nowrap;
+">
+
+🔮 ภารกิจที่ ${index+1}
+
+</div>
+
+<div style="
+font-size:19px;
+line-height:1.8;
+color:#F8F6FF;
+text-shadow:0 0 4px rgba(255,255,255,.15);
+">
+
+<span style="
+color:#7FE7FF;
+font-weight:bold;
+font-size:20px;
+">
+🔮 โจทย์
+</span>
+
+<br>
+
+<b style="
+color:#FFE680;
+font-size:19px;
+">
+${q.question}
+</b>
+
+<hr style="border:1px solid rgba(255,255,255,.2);">
+
+<span style="
+color:#FF9E9E;
+font-weight:bold;
+">
+❌ คำตอบของเรา
+</span>
+
+<br>
+
+<span style="color:#ff8080">
+
+${q.yourAnswer}
+
+</span>
+
+<hr style="border:1px solid rgba(255,255,255,.2);">
+
+<span style="
+color:#A8FFAE;
+font-weight:bold;
+">
+✅ คำตอบที่ถูก
+</span>
+
+<br>
+
+<span style="color:#8dff8d">
+
+${q.correctAnswer}
+
+</span>
+
+</div>
+
+    </div>
+    `;
+
+  });
+
+}else{
+
+  summary += "🎉 ตอบถูกทุกข้อ";
+
+}
+
+  summary += "</div>";
+  
+  document.getElementById("summaryText").innerHTML = summary;
+
+  document.getElementById("summaryBox").style.display = "flex";
+
+  let nextBtn = document.querySelector("#summaryBox button");
+
+  if(level == 5){
+
+    nextBtn.innerHTML = "🏆 จบเกม";
+
+  }else{
+
+    nextBtn.innerHTML = "➡️ ไปด่านถัดไป";
+
+  }
+
+  if(score >= 0.7){
+
+    winSound.play();
+	
+	resultText.innerHTML = `
+<div style="
+text-align:center;
+line-height:1.8;
+font-size:22px;
+color:#8DFF8D;
+text-shadow:
+0 0 10px lime,
+0 0 20px rgba(0,0,0,.6);
+">
+
+🏆 <b>คุณพิชิตมอนสเตอร์สำเร็จ!</b>
+
+<br><br>
+
+✨ เวทมนตร์ของคุณแข็งแกร่งขึ้นแล้ว
+
+<br>
+
+เตรียมออกเดินทางสู่ด่านต่อไป!
+
+</div>
+`;
+
+    nextBtn.style.display = "inline-block";
+	
+	saveScore();
+	
+	const worksheetBtn = document.getElementById("worksheetBtn");
+
+if(worksheetBtn){
+
+    worksheetBtn.disabled = wrongQuestions.length === 0;
+
+    worksheetBtn.style.opacity =
+        wrongQuestions.length === 0 ? "0.5" : "1";
+
+    worksheetBtn.style.cursor =
+        wrongQuestions.length === 0 ? "not-allowed" : "pointer";
+
+    worksheetBtn.style.background =
+        wrongQuestions.length === 0 ? "#666" : "#8B5CF6";
+
+}
+
+  }else{
+
+    nextBtn.style.display = "none";
+
+    resultText.innerHTML = `
+    <div style="
+        text-align:center;
+        line-height:1.8;
+        font-size:22px;
+        color:#FFE680;
+        text-shadow:
+            0 0 8px gold,
+            0 0 15px rgba(0,0,0,.6);
+    ">
+
+    ✨ <b>เวทมนตร์ของคุณยังไม่แข็งแกร่งพอ</b>
+	
+	<br><br>
+
+💡 ดาวน์โหลดคัมภีร์ทศนิยมด้านล่าง
+เพื่อฝึกฝนคาถา แล้วกลับมาท้าทายอีกครั้ง
+
+    <br><br>
+
+    📜 จงศึกษาคาถาใน
+    <span style="color:#7FE7FF;">
+    สมุดเวทมนตร์ที่ต้องฝึกฝน
+    </span>
+
+    <br>
+
+    แล้วกลับมาท้าทายมอนสเตอร์อีกครั้ง!
+
+    </div>
+    `;
+	
+	if(worksheetBtn){
+
+    worksheetBtn.disabled = false;
+
+    worksheetBtn.style.opacity = "1";
+
+    worksheetBtn.style.cursor = "pointer";
+
+    worksheetBtn.style.background = "#8B5CF6";
+
+}
+
+}
+
+  // ซ่อนฉากต่อสู้
+  document.getElementById("uiBox").style.display = "none";
+
+}
+
+function nextLevel(){
+  if(level < unlocked){
+    level++;
+    resetRound();
+  }else{
+    alert("🔒 ต้องผ่านด่านนี้ก่อน (ทำให้ครบ 10 ข้อและได้ ≥70%)");
+  }
+}
+function resetRound(){
+  hp = 100;
+
+if(level == 5){
+  enemyHP = 300;
+}else{
+  enemyHP = 100;
+}
+  correctCount = 0;
+  totalCount = 0;
+  
+  wrongQuestions = [];
+  
+  resultText.innerText = "";
+
+  changeEnemy(); // ⭐ สำคัญมาก
+
+  // 👾 แสดงมอนกลับมา
+let enemy = document.getElementById("enemy");
+enemy.style.display = "block";
+
+enemy.style.opacity = "1";
+
+document.getElementById("player").style.opacity = "1";
+
+ updateUI();
+ updateEnemyHP(); // ⭐ เพิ่ม
+newQ();
+}
+
+function resetGame(){
+
+  clearInterval(moveInterval);
+
+  level = 1;
+  unlocked = 1;
+  coins = 0;
+
+  playerX = 100;
+  playerY = 300;
+
+  let playerMap = document.getElementById("playerMap");
+
+  playerMap.style.left = playerX + "px";
+  playerMap.style.top = playerY + "px";
+  playerMap.style.transform = "scaleX(1)";
+
+  // ⭐ เพิ่มส่วนนี้
+  document.getElementById("player").style.transform = "";
+  document.getElementById("enemy").style.transform = "";
+  document.getElementById("monsterMap").style.transform = "";
+
+  // ซ่อนเกม
+  document.getElementById("gameBox").style.display = "none";
+  
+  document.getElementById("mobileControls").style.display = "none";
+
+  // กลับหน้าเริ่ม
+  document.getElementById("startScreen").style.display = "flex";
+
+  resetRound();
+}
+updateUI();
+
+
+document.addEventListener("keydown", function(e){
+
+// ✅ กันเฉพาะปุ่มลูกศร
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
+    e.preventDefault();
+  }
+
+let player = document.getElementById("playerMap");
+
+if(walkSound.paused){
+  walkSound.play();
+}
+
+if(e.key === "ArrowRight"){
+  playerX += 10;
+  player.style.transform = "scaleX(1)";
+}
+if(e.key === "ArrowLeft"){
+  playerX -= 10;
+  player.style.transform = "scaleX(-1)";
+}
+if(e.key === "ArrowUp") playerY -= 10;
+if(e.key === "ArrowDown") playerY += 10;
+
+  let monsters = document.querySelectorAll(".monster");
+
+monsters.forEach(monster => {
+
+  let pRect = player.getBoundingClientRect();
+  let mRect = monster.getBoundingClientRect();
+
+  if(
+    pRect.left < mRect.right &&
+    pRect.right > mRect.left &&
+    pRect.top < mRect.bottom &&
+    pRect.bottom > mRect.top
+  ){
+    enterBattle();
+
+    monster.style.display = "none"; // ⭐ ฆ่าตัวนี้ตัวเดียว
+
+    playerX = 100;
+    playerY = 300;
+
+    player.style.left = playerX + "px";
+    player.style.top = playerY + "px";
+	player.style.transform = "scale(1.2)";
+	monster.style.transform = "scale(1.3)";
+  }
+
+});
+
+// ⭐ ต้องมีบรรทัดนี้
+
+  player.style.left = playerX + "px";
+  player.style.top = playerY + "px";
+  
+  player.style.transform = "scale(1.1)";
+  setTimeout(()=>{
+    player.style.transform = "scale(1)";
+  },100);
+
+}); //
+ 
+function enterBattle(){
+
+  stopMove();
+  
+  document.getElementById("gameBox").style.display = "block";
+
+  let gameBox = document.getElementById("gameBox");
+
+  if(level == 1){
+    gameBox.style.background =
+      "url('bgd1.png') no-repeat center center";
+}
+else if(level == 2){
+    gameBox.style.background =
+      "url('bgd2.png') no-repeat center center";
+}
+else if(level == 3){
+    gameBox.style.background =
+      "url('bgd3.png') no-repeat center center";
+}
+else if(level == 4){
+    gameBox.style.background =
+      "url('bgd4.png') no-repeat center center";
+}
+else if(level == 5){
+    gameBox.style.background =
+      "url('bgd5.png') no-repeat center center";
+}
+
+gameBox.style.backgroundSize = "cover";
+
+  clearInterval(moveInterval);
+
+  document.getElementById("mobileControls").style.display = "none";
+
+  // ❌ ซ่อนแผนที่
+  document.getElementById("mapArea").style.display = "none";
+
+  // ✅ โชว์ฉากต่อสู้
+  document.getElementById("uiBox").style.display = "block";
+
+  // 💥 เอฟเฟกต์ตอนเข้าไฟต์
+  let box = document.getElementById("gameBox");
+
+  box.style.transform = "scale(1.3) rotate(2deg)";
+  setTimeout(()=>{
+    box.style.transform = "scale(1) rotate(0deg)";
+  },200);
+  let player = document.getElementById("player");
+  let enemy = document.getElementById("enemy");
+  
+  // ⭐ ใส่ glow
+  player.style.filter = "drop-shadow(0 0 15px cyan)";
+  enemy.style.filter = "drop-shadow(0 0 15px red)";
+
+  playerX = 100;
+  playerY = 300;
+
+  if(level == 5){
+    alert("⚡ บอสสายฟ้าปรากฏตัวแล้ว!");
+  }
+  
+changeEnemy();
+
+document.getElementById("enemy").style.display = "block";  
+
+resetRound();
+
+startStageTimer();
+
+}
+
+function goNextLevel(){
+
+  stopMove();
+
+  let score = correctCount / totalCount;
+
+  document.getElementById("summaryBox").style.display = "none";
+  document.getElementById("championScreen").style.display = "none";
+
+  if(score >= 0.7){
+    if(level < 5){
+
+      unlocked = Math.max(unlocked, level + 1);
+	  
+	  localStorage.setItem("math_unlocked", unlocked);
+	  
+	  updateMapLock();
+
+      level++;
+
+      // ⭐ ไปหน้า map แทน
+      updateMapMonster();
+
+      document.getElementById("uiBox").style.display = "none";
+      document.getElementById("mapArea").style.display = "block";
+
+      document.getElementById("mobileControls").style.display = "flex";
+
+      // รีเซ็ตตำแหน่งผู้เล่น
+      playerX = 100;
+      playerY = 300;
+
+      let player = document.getElementById("playerMap");
+      player.style.left = playerX + "px";
+      player.style.top = playerY + "px";
+
+    }else{
+
+      showChampionScreen();
+
+    }
+
+  }else{
+
+  alert("❌ ยังไม่ผ่านด่านนี้ ลองอีกครั้ง!");
+
+  document.getElementById("uiBox").style.display = "none";
+
+  document.getElementById("mapArea").style.display = "block";
+
+  document.getElementById("mobileControls").style.display = "flex";
+
+  playerX = 100;
+  playerY = 300;
+
+  let player = document.getElementById("playerMap");
+
+  player.style.left = playerX + "px";
+  player.style.top = playerY + "px";
+
+  updateMapMonster();
+
+ }
+}
+
+function restartGame(){
+
+  document.getElementById("summaryBox").style.display = "none";
+
+  // ซ่อนฉากต่อสู้
+  document.getElementById("uiBox").style.display = "none";
+
+  // แสดงแผนที่
+  document.getElementById("gameBox").style.display = "none";
+
+  document.getElementById("mapScreen").style.display = "block";
+
+  // แสดงปุ่มบังคับ
+  document.getElementById("mobileControls").style.display = "block";
+
+  // กลับตำแหน่งเริ่มของผู้เล่น
+  playerX = 100;
+  playerY = 300;
+
+  let player = document.getElementById("playerMap");
+
+  player.style.left = playerX + "px";
+  player.style.top = playerY + "px";
+
+  // ⭐ รีเซ็ตค่าด่านใหม่
+  resetRound();
+
+  // ⭐ สุ่มตำแหน่งมอนใหม่
+  updateMapMonster();
+
+}
+
+function move(dir){
+
+  console.log(playerX, playerY);
+  
+  if(dir === "right"){
+    playerX += 20;
+  }
+
+  if(dir === "left"){
+    playerX -= 20;
+  }
+
+  if(dir === "up"){
+    playerY -= 20;
+  }
+
+  if(dir === "down"){
+    playerY += 20;
+  }
+
+  let player = document.getElementById("playerMap");
+
+  let mapArea = document.getElementById("mapArea");
+
+playerX = Math.max(
+  0,
+  Math.min(playerX, mapArea.clientWidth - player.offsetWidth)
+);
+
+playerY = Math.max(
+  0,
+  Math.min(playerY, mapArea.clientHeight - player.offsetHeight)
+);
+
+  player.style.left = playerX + "px";
+  player.style.top = playerY + "px";
+
+  // ✅ ตรวจชนมอนสเตอร์
+  let monsters = document.querySelectorAll(".monster");
+
+  monsters.forEach(monster => {
+
+    let pRect = player.getBoundingClientRect();
+    let mRect = monster.getBoundingClientRect();
+
+    if(
+      pRect.left < mRect.right &&
+      pRect.right > mRect.left &&
+      pRect.top < mRect.bottom &&
+      pRect.bottom > mRect.top
+    ){
+      enterBattle();
+
+      monster.style.display = "none";
+    }
+
+  });
+
+}
+
+// 📱 ตรวจมือถือ
+if(window.innerWidth <= 768){
+  document.body.classList.add("mobile-mode");
+}
+
+let moveInterval;
+
+function startMove(dir){
+
+  if(moveInterval) return;
+
+  console.log("startMove =", dir);
+
+  move(dir);
+
+  moveInterval = setInterval(()=>{
+    move(dir);
+  },100);
+
+}
+
+function stopMove(){
+  clearInterval(moveInterval);
+  moveInterval = null;
+}
+
+const buttons = {
+  upBtn: "up",
+  downBtn: "down",
+  leftBtn: "left",
+  rightBtn: "right"
+};
+
+for(let id in buttons){
+
+  let btn = document.getElementById(id);
+
+  btn.addEventListener("touchstart", ()=>{
+    startMove(buttons[id]);
+  });
+
+  btn.addEventListener("touchend", ()=>{
+    stopMove();
+  });
+  
+  btn.addEventListener("touchcancel", ()=>{
+    stopMove();
+  });  
+
+  btn.addEventListener("mousedown", ()=>{
+    startMove(buttons[id]);
+  });
+
+  btn.addEventListener("mouseup", ()=>{
+    stopMove();
+  });
+
+}
+
+updateMapLock();
+
+document.getElementById("introVideo").addEventListener("ended", function(){
+
+  document.getElementById("videoScreen").style.display = "none";
+
+  document.getElementById("characterScreen").style.display = "block";
+
+});
+
+function showChampionScreen(){
+
+  document.getElementById("summaryBox").style.display = "none";
+  
+  
+  let html = `
+    <table style="width:100%;border-collapse:collapse;">
+      <tr>
+        <th>ด่าน</th>
+        <th>คะแนน</th>
+      </tr>
+  `;
+
+  for(let i=0;i<5;i++){
+
+    html += `
+      <tr>
+        <td>ด่าน ${i+1}</td>
+        <td>${stageScores[i]}%</td>
+      </tr>
+    `;
+  }
+
+  html += `</table>`;
+
+  document.getElementById("championTable").innerHTML = html;
+
+  document.getElementById("championMessage").innerHTML = `
+    🌟 ยินดีด้วย!<br><br>
+
+    เธอได้พิสูจน์แล้วว่า<br>
+    ความพยายาม ความกล้าหาญ<br>
+    และความรู้ทางคณิตศาสตร์<br>
+    สามารถเอาชนะอุปสรรคทุกอย่างได้<br><br>
+
+    🏆 ผู้พิชิตอาณาจักรทศนิยม 🏆
+  `;
+  
+  saveScore();
+
+  document.getElementById("championScreen").style.display = "flex";
+}
+
+function saveScore(){
+
+  let playerName =
+    document.getElementById("playerName").value;
+
+  let totalScore = 0;
+
+  for(let i=0;i<stageScores.length;i++){
+    totalScore += stageScores[i];
+  }
+
+  fetch("https://script.google.com/macros/s/AKfycbx3VzUrgaoEFh3pEPypZ6vHI1Zp2pp0STnp_ACwjv4WfLlm93nzVhK8nDsiN_JOVoEK/exec",{
+    method:"POST",
+    body:JSON.stringify({
+      name: playerName,
+      level: level,
+      score: totalScore
+    })
+  });
+
+}
+
+function resetProgress(){
+
+  if(confirm("รีเซ็ตความคืบหน้าทั้งหมดใช่หรือไม่?")){
+
+    localStorage.removeItem("math_unlocked");
+
+    location.reload();
+
+  }
+
+}
+
+function downloadWorksheet(){
+
+let html = `
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Math Adventure Worksheet</title>
+
+<style>
+
+@page{
+size:A4;
+margin:20mm;
+}
+
+body{
+
+font-family:"TH Sarabun New",sans-serif;
+
+font-size:28px;
+
+line-height:1.7;
+
+color:#333;
+
+background:white;
+
+padding:20px;
+
+}
+
+.header{
+
+text-align:center;
+
+border:4px solid #7B3FF2;
+
+border-radius:20px;
+
+padding:20px;
+
+background:#F4EEFF;
+
+margin-bottom:25px;
+
+}
+
+.header h1{
+
+margin:0;
+
+font-size:42px;
+
+color:#6A1B9A;
+
+}
+
+.header h2{
+
+margin-top:10px;
+
+font-size:30px;
+
+color:#D97706;
+
+}
+
+.info{
+
+margin-top:25px;
+
+margin-bottom:30px;
+
+font-size:28px;
+
+}
+
+.question{
+
+margin-top:18px;
+
+padding:18px;
+
+border:2px dashed #B794F4;
+
+border-radius:15px;
+
+background:#FCFBFF;
+
+}
+
+.answerLine{
+
+margin-top:18px;
+
+border-bottom:2px solid #555;
+
+height:30px;
+
+}
+
+.teacher{
+
+margin-top:40px;
+
+border-top:3px solid #999;
+
+padding-top:20px;
+
+}
+
+.solution{
+
+margin-top:45px;
+
+padding:18px;
+
+background:#FFF7D6;
+
+border-radius:15px;
+
+font-size:24px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<h1>🏰 Math Adventure 🏰</h1>
+
+<h2>📜 สมุดเวทมนตร์ที่ต้องฝึกฝน</h2>
+
+</div>
+
+<div class="info">
+
+👤 ชื่อ................................................................
+
+&nbsp;&nbsp;&nbsp;
+
+🏫 ชั้น..........................
+
+<br>
+
+📅 วันที่............................
+
+&nbsp;&nbsp;&nbsp;
+
+🎯 ด่าน ${level}
+
+</div>
+
+`;
+
+wrongQuestions.forEach((q,index)=>{
+
+html += `
+
+<div class="question">
+
+⭐ <b>ภารกิจที่ ${index+1}</b>
+
+<br><br>
+
+${q.question}
+
+<div class="answerLine"></div>
+
+</div>
+
+`;
+
+});
+
+html += `
+
+<div class="teacher">
+
+👨‍🏫 ครูผู้ตรวจ .................................................
+
+&nbsp;&nbsp;&nbsp;
+
+คะแนน ................
+
+</div>
+
+<div class="solution">
+
+<h2>📖 เฉลยสำหรับครู</h2>
+
+`;
+
+wrongQuestions.forEach((q,index)=>{
+
+html += `
+
+${index+1}. ${q.correctAnswer}
+
+<br>
+
+`;
+
+});
+
+html += `
+
+</div>
+
+</body>
+
+</html>
+
+`;
+
+let win = window.open("");
+
+win.document.write(html);
+
+win.document.close();
+
+}
+
+function startStageTimer(){
+
+clearInterval(timerInterval);
+
+timeOut = false;
+
+stageTime = 300;
+
+updateTimer();
+
+timerInterval = setInterval(()=>{
+
+    stageTime--;
+
+    updateTimer();
+
+    if(stageTime <= 0){
+
+    clearInterval(timerInterval);
+
+    timeOut = true;
+
+    resultText.innerText = "⏰ หมดเวลา!";
+
+    hp = 0;
+
+    updateUI();
+
+    endLevel();
+
+}
+
+},1000);
+
+}
+
+function updateTimer(){
+
+let m = Math.floor(stageTime/60);
+
+let s = stageTime%60;
+
+document.getElementById("timer").innerText =
+`⏳ ${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+
+}
+
+</script>
+
+</body>
+</html>
